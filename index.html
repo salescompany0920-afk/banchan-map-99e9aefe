@@ -5,8 +5,8 @@
 /* 배치: 휴대폰은 지도 위·목록 아래 한 줄, 넓은 화면은 지도를 왼쪽에 붙여 두고 목록만 넘긴다. */
 :root{--bg:#FBFAF7;--panel:#FFFFFF;--ink:#16181B;--sub:#5F646B;--line:#DEDBD3;--seal:#B8324A;--navy:#1C3A52;--chip:#EEECE6;--pin:#1C3A52;--pinfg:#FFFFFF;--warn:#8A5A00;--warnbg:#FBF0D4;--r1:#1C3A52;--r2:#2E6B4F;--r3:#6B4A8A;--r4:#A8571D;
  --disp:'Noto Serif KR','Apple SD Gothic Neo',serif;--text:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;--mapfilter:saturate(.55) brightness(1.04)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121416;--panel:#1B1E21;--ink:#ECEAE4;--sub:#A3A7AD;--line:#30343A;--seal:#E56A80;--navy:#9CC3E0;--chip:#262A2F;--pin:#9CC3E0;--pinfg:#10202C;--warn:#F0C766;--warnbg:#3A2F12;--r1:#9CC3E0;--r2:#8FD0AE;--r3:#C7A8E6;--r4:#F0B27A;--mapfilter:invert(1) hue-rotate(180deg) saturate(.5) brightness(.85) contrast(.9);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#121416;--panel:#1B1E21;--ink:#ECEAE4;--sub:#A3A7AD;--line:#30343A;--seal:#E56A80;--navy:#9CC3E0;--chip:#262A2F;--pin:#9CC3E0;--pinfg:#10202C;--warn:#F0C766;--warnbg:#3A2F12;--r1:#9CC3E0;--r2:#8FD0AE;--r3:#C7A8E6;--r4:#F0B27A;--mapfilter:invert(1) hue-rotate(180deg) saturate(.5) brightness(.85) contrast(.9);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121416;--panel:#1B1E21;--ink:#ECEAE4;--sub:#A3A7AD;--line:#30343A;--seal:#E56A80;--navy:#9CC3E0;--chip:#262A2F;--pin:#9CC3E0;--pinfg:#10202C;--warn:#F0C766;--warnbg:#3A2F12;--r1:#9CC3E0;--r2:#8FD0AE;--r3:#C7A8E6;--r4:#F0B27A;--mapfilter:invert(1) hue-rotate(180deg) saturate(.65) brightness(1.3) contrast(.92);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121416;--panel:#1B1E21;--ink:#ECEAE4;--sub:#A3A7AD;--line:#30343A;--seal:#E56A80;--navy:#9CC3E0;--chip:#262A2F;--pin:#9CC3E0;--pinfg:#10202C;--warn:#F0C766;--warnbg:#3A2F12;--r1:#9CC3E0;--r2:#8FD0AE;--r3:#C7A8E6;--r4:#F0B27A;--mapfilter:invert(1) hue-rotate(180deg) saturate(.65) brightness(1.3) contrast(.92);color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--text);font-size:15px;line-height:1.5;word-break:keep-all}
 .wrap{max-width:1180px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -21,7 +21,7 @@ button{font:inherit;color:inherit}
 .seg button[aria-pressed="true"],.chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button:focus-visible,a:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
 .map{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--chip);touch-action:none;user-select:none;-webkit-user-select:none}
-.map .inner{position:relative;transform-origin:0 0}
+.map .inner{position:absolute;left:0;top:0;width:100%;transform-origin:0 0}
 .map img{display:block;width:100%;height:auto;filter:var(--mapfilter);pointer-events:none}
 .pin{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:var(--pin);color:var(--pinfg);border:1.5px solid var(--panel);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-variant-numeric:tabular-nums;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .pin.r1,.dot.r1{background:var(--r1)}.pin.r2,.dot.r2{background:var(--r2)}.pin.r3,.dot.r3{background:var(--r3)}.pin.r4,.dot.r4{background:var(--r4)}
@@ -101,6 +101,7 @@ const RC=s=>s.sido==='서울'?'r1':s.sido==='경기'?'r2':s.sido==='인천'?'r3'
 const SIDO=(()=>{ const c={}; S.forEach(s=>c[s.sido]=(c[s.sido]||0)+1); const head=['서울','경기','인천'].filter(x=>c[x]); return ['전체',...head,...Object.keys(c).filter(x=>!head.includes(x)).sort((a,b)=>c[b]-c[a]||a.localeCompare(b,'ko'))]; })();
 const IMG={mt:document.getElementById('smt').src,kr:document.getElementById('skr').src};
 let fine=false;
+const AR={mt:'3058 / 2751',kr:'1602 / 2607'}, KMAX={mt:9,kr:6};
 let view='mt', fr='전체', ft='전체', sel=null, k=1, tx=0, ty=0;
 const naver=s=>s.nid?'https://map.naver.com/p/entry/place/'+s.nid:'https://map.naver.com/p/search/'+encodeURIComponent(s.query);
 const photo=s=>s.nid?'https://m.place.naver.com/place/'+s.nid+'/photo':'https://search.naver.com/search.naver?where=image&query='+encodeURIComponent(s.query);
@@ -131,7 +132,7 @@ function pins(){
   for(const [c,g] of G) h+=`<div class="lab" data-b="${g.y<12?1:0}" style="left:${(g.x/g.n).toFixed(3)}%;top:${(g.y<12?g.y:g.y).toFixed(3)}%">${esc(c)}${g.n>1?' '+g.n:''}</div>`;
   $('#pins').innerHTML=h;
   document.querySelectorAll('.lab').forEach(labT);
-  $('#pins').querySelectorAll('.pin').forEach(p=>{ p.style.transform=`scale(${1/k})`; p.onclick=e=>{ e.stopPropagation(); if(p.dataset.go){ setView('mt'); return; } pick(+p.dataset.r,false); }; });
+  $('#pins').querySelectorAll('.pin').forEach(p=>{ p.onclick=e=>{ e.stopPropagation(); if(p.dataset.go){ setView('mt'); return; } pick(+p.dataset.r,false); }; });
 }
 function toList(r){ const el=document.getElementById('s'+r); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); }
 function card(r){ const c=$('#card'); if(r==null){ c.hidden=true; c.innerHTML=''; return; } const s=S.find(x=>x.rank===r);
@@ -142,12 +143,12 @@ function card(r){ const c=$('#card'); if(r==null){ c.hidden=true; c.innerHTML=''
   c.hidden=false; $('#cl').onclick=()=>toList(r); $('#cx').onclick=()=>{ sel=null; card(null); render(); }; }
 function pick(r,scroll){ sel=r; render(); card(r); if(scroll) toList(r); }
 function focusPin(r){ const s=S.find(x=>x.rank===r); const v=s.inMetro?'mt':'kr'; sel=r; if(v!==view) setView(v,true); const m=$('#map'), w=m.clientWidth, hgt=m.clientHeight; const [x,y]=s[v]; k=view==='mt'?4:2.5; tx=w/2-x/100*w*k; ty=hgt/2-y/100*hgt*k; clamp(); apply(); render(); card(r); m.scrollIntoView({behavior:'smooth',block:'nearest'}); }
-function setView(v,keep){ view=v; fine=false; if(!keep){ sel=null; card(null); } $('#mapimg').src=IMG[v]; document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); k=1;tx=0;ty=0;apply(); if(!keep) render(); }
-function labT(l){ const b=l.dataset.b==='1'; l.style.transformOrigin=b?'0 50%':'50% 100%'; l.style.transform=b?`translate(0,-50%) scale(${1/k}) translateX(16px)`:`translate(-50%,-100%) scale(${1/k}) translateY(-15px)`; }
-function clamp(){ const m=$('#map'), w=m.clientWidth, h=m.clientHeight; k=Math.min(10,Math.max(1,k)); tx=Math.min(0,Math.max(w-w*k,tx)); ty=Math.min(0,Math.max(h-h*k,ty)); }
-function apply(){ $('#inner').style.transform=`translate(${tx}px,${ty}px) scale(${k})`; document.querySelectorAll('.pin').forEach(p=>p.style.transform=`scale(${1/k})`); document.querySelectorAll('.lab').forEach(labT);
+function setView(v,keep){ view=v; fine=false; if(!keep){ sel=null; card(null); } $('#mapimg').src=IMG[v]; $('#map').style.aspectRatio=AR[v]; document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); k=1;tx=0;ty=0;apply(); if(!keep) render(); }
+function labT(l){ const b=l.dataset.b==='1'; l.style.transformOrigin=b?'0 50%':'50% 100%'; l.style.transform=b?'translate(16px,-50%)':'translate(-50%,-100%) translateY(-15px)'; }
+function clamp(){ const m=$('#map'), w=m.clientWidth, h=m.clientHeight; k=Math.min(KMAX[view],Math.max(1,k)); tx=Math.min(0,Math.max(w-w*k,tx)); ty=Math.min(0,Math.max(h-h*k,ty)); }
+function apply(){ const I=$('#inner'); I.style.width=(k*100)+'%'; I.style.transform=`translate(${tx}px,${ty}px)`; document.querySelectorAll('.lab').forEach(labT);
   const f=k>=2.2; if(f!==fine){ fine=f; pins(); } }
-function zoomAt(f,cx,cy){ const nk=Math.min(10,Math.max(1,k*f)); tx=cx-(cx-tx)*nk/k; ty=cy-(cy-ty)*nk/k; k=nk; clamp(); apply(); }
+function zoomAt(f,cx,cy){ const nk=Math.min(KMAX[view],Math.max(1,k*f)); tx=cx-(cx-tx)*nk/k; ty=cy-(cy-ty)*nk/k; k=nk; clamp(); apply(); }
 (function(){ const m=$('#map'); const P=new Map(); let d0=0;
   m.addEventListener('pointerdown',e=>{ if(e.target.closest('.zoom')||e.target.closest('.pin')) return; m.setPointerCapture(e.pointerId); P.set(e.pointerId,[e.clientX,e.clientY]); if(P.size===2){ const [a,b]=[...P.values()]; d0=Math.hypot(a[0]-b[0],a[1]-b[1]); } });
   m.addEventListener('pointermove',e=>{ if(!P.has(e.pointerId)) return; const prev=P.get(e.pointerId); P.set(e.pointerId,[e.clientX,e.clientY]);
@@ -159,7 +160,7 @@ function zoomAt(f,cx,cy){ const nk=Math.min(10,Math.max(1,k*f)); tx=cx-(cx-tx)*n
   document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 })();
 (function(){ const st=document.getElementById('static'); if(st) st.remove(); document.getElementById('app').hidden=false; })();
-$('#mapimg').src=IMG[view];
+$('#mapimg').src=IMG[view]; $('#map').style.aspectRatio=AR[view];
 render();
 </script>
 </body></html>
